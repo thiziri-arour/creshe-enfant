@@ -6,6 +6,11 @@ import { RouteProtegee } from "./components/RouteProtegee";
 import { Connexion } from "./pages/Connexion";
 import { EspaceEducateur } from "./pages/EspaceEducateur";
 import { EspaceParent } from "./pages/EspaceParent";
+import { AbsencesEducateur } from "./pages/AbsencesEducateur";
+import { AbsencesParent } from "./pages/AbsencesParent";
+import { Activites } from "./pages/Activites";
+import { Actualites } from "./pages/Actualites";
+import { Preinscriptions } from "./pages/Preinscriptions";
 import "./styles.css";
 
 function Accueil() {
@@ -35,6 +40,36 @@ createRoot(document.getElementById("root")!).render(
               </RouteProtegee>
             }
           />
+          {[
+            ["/educateur/absences", <AbsencesEducateur />],
+            ["/educateur/activites", <Activites />],
+            ["/educateur/actualites", <Actualites />],
+          ].map(([chemin, page]) => (
+            <Route
+              key={chemin as string}
+              path={chemin as string}
+              element={<RouteProtegee roles={["EDUCATEUR", "ADMIN"]}>{page}</RouteProtegee>}
+            />
+          ))}
+          <Route
+            path="/educateur/preinscriptions"
+            element={
+              <RouteProtegee roles={["ADMIN"]}>
+                <Preinscriptions />
+              </RouteProtegee>
+            }
+          />
+          {[
+            ["/parent/absences", <AbsencesParent />],
+            ["/parent/activites", <Activites />],
+            ["/parent/actualites", <Actualites />],
+          ].map(([chemin, page]) => (
+            <Route
+              key={chemin as string}
+              path={chemin as string}
+              element={<RouteProtegee roles={["PARENT"]}>{page}</RouteProtegee>}
+            />
+          ))}
           <Route path="*" element={<Accueil />} />
         </Routes>
       </BrowserRouter>
