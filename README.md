@@ -4,8 +4,18 @@ Inscriptions, présences, suivi des enfants et communication avec les parents.
 
 **Spring Boot 3, Spring Security (JWT), MySQL, ZXing · React + TypeScript · Node.js (Socket.IO)**
 
-- **Back-end Spring Boot** : API REST (enfants, parents, absences, pointages), JWT et rôles, QR codes de pointage.
+- **Back-end Spring Boot** : API REST (enfants, parents, absences, pointages, activités, événements, actualités), JWT et rôles, QR codes de pointage.
 - **Front React + TypeScript** : espaces parent et éducateur connectés à l'API.
+
+## Ce que permet le site
+
+| | Parent | Éducateur / admin |
+|---|---|---|
+| **Accueil** | Statut du jour de chaque enfant (présent, parti, absent), historique des pointages, alertes en direct | Un casier par enfant pour pointer l'arrivée ou le départ, QR code de pointage, journal du jour |
+| **Absences** | Signaler l'absence d'un enfant, suivre son traitement | Absences récentes et à venir, justifier ou non, saisir une absence |
+| **Activités** | Voir les activités et événements, y inscrire ses enfants | Programmer, supprimer, voir les inscrits |
+| **Actualités** | Lire les actualités de la crèche | Publier (et envoyer par e-mail si la messagerie est configurée) |
+| **Préinscriptions** | | Liste des demandes et de leur acompte (admin uniquement) |
 - **Service Node.js** : alertes en temps réel aux parents via Socket.IO (modèle non bloquant).
 
 ## Architecture
@@ -45,7 +55,10 @@ Quand une éducatrice pointe une arrivée :
 - Les sockets s'authentifient avec **le même JWT** que l'API (clé Base64URL partagée) ; un parent ne rejoint que sa propre salle et le socket est fermé à l'expiration du jeton.
 - `POST /internal/notifications` n'est accepté qu'avec la clé partagée `X-Internal-Key`.
 - Les éducateurs sont créés par un `ADMIN` ; parents et enfants par un `EDUCATEUR` ou un `ADMIN`.
-- Limite connue : un jeton révoqué par `/logout` reste accepté par le service Node jusqu'à son expiration (24 h), car celui-ci ne consulte pas la table des jetons de l'API.
+- Limites connues :
+  - un jeton révoqué par `/logout` reste accepté par le service Node jusqu'à son expiration (24 h), car celui-ci ne consulte pas la table des jetons de l'API ;
+  - le retour de paiement `POST /preins/valide` ne vérifie pas la signature du prestataire (Chargily) : n'importe qui peut marquer un acompte comme payé ;
+  - la clé de test Chargily est écrite dans `PreinsService.java` ; elle devrait venir d'une variable d'environnement.
 
 ## Structure
 
@@ -68,6 +81,17 @@ creshe/
 | GET | `/pointages/enfant/{id}` | le parent de l'enfant, EDUCATEUR, ADMIN |
 | GET | `/pointages/aujourdhui` | EDUCATEUR, ADMIN |
 | GET | `/pointages/qrcode/{enfantId}` (PNG, contenu `CRECHE-ENFANT-{id}`) | EDUCATEUR, ADMIN |
+| POST | `/absences` (`enfantId`, `date`, `raison`) | le parent de l'enfant (aujourd'hui ou plus tard), EDUCATEUR, ADMIN |
+| GET | `/absences/enfant/{id}` | le parent de l'enfant, EDUCATEUR, ADMIN |
+| GET | `/absences`, `/absences/aujourdhui` | EDUCATEUR, ADMIN |
+| PUT | `/absences/{id}/statut` (`JUSTIFIEE` / `NON_JUSTIFIEE`) | EDUCATEUR, ADMIN |
+| DELETE | `/absences/{id}` | EDUCATEUR, ADMIN, ou le parent tant qu'elle n'est pas traitée |
+| GET | `/activites/all`, `/evenements`, `/newsletters` | public |
+| POST | `/activites/add`, `/evenements`, `/newsletters/addnewsletter` | EDUCATEUR, ADMIN |
+| POST / DELETE | `/activites/{id}/inscriptions/{enfantId}` (idem `/evenements`) | le parent de l'enfant, EDUCATEUR, ADMIN |
+| GET | `/activites/{id}/inscriptions` (idem `/evenements`) | EDUCATEUR, ADMIN |
+| GET / DELETE | `/preins/Allpreins`, `/preins/delete/{id}` | ADMIN |
+| * | `/users/**` | ADMIN |
 
 ## Lancer le projet en local
 
