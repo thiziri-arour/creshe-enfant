@@ -1,150 +1,135 @@
-Creshe Management System
-Project Overview
-
-The Creshe Management System is a robust Spring Boot application designed to streamline the administrative and operational tasks of a daycare or creche.
-
-It provides a comprehensive suite of features for managing children, parents, educators, activities, events, and more, all secured with JWT-based authentication.
-
-Features
-
-The system offers a wide range of functionalities to facilitate efficient creche management:
-
-1. User Authentication & Authorization
-
-Secure login system
-
-Role-based access control
-
-Implemented using Spring Security and JSON Web Tokens (JWT)
-
-2. Parent Management
-
-Registration of parents
-
-Management of parent profiles
-
-Association of parents with their children
-
-3. Child Management
-
-Detailed child records including:
-
-Personal information
-
-Birth dates
-
-Gender
-
-Medical details
-
-Associated activities
-
-Associated events
-
-4. Educator Management
-
-Creation and management of educator profiles
-
-5. Activity Management
-
-Creation of activities
-
-Scheduling activities for children
-
-6. Event Management
-
-Organization of creche events
-
-Event tracking and participation management
-
-7. Absence Tracking
-
-Recording child absences
-
-Attendance management
-
-8. Educational Program Management
-
-Definition of educational programs
-
-Assignment of programs to children
-
-9. Pre-registration System
-
-Handling of pre-enrollment applications
-
-Management of admission workflows
-
-10. Newsletter Service
-
-Creation of newsletters
-
-Distribution to parents and staff
-
-11. Internal Messaging System
-
-Chat/reclamation system
-
-Communication between users and administrators
-
-12. QR Code Generation
-
-Dynamic generation of QR codes for:
-
-Child check-ins
-
-Event access
-
-Identification purposes
-
-13. Email Notifications
-
-Integration with Gmail SMTP
-
-Automated notification sending
-
-Technologies Used
-
-This project leverages a modern technology stack to ensure scalability, security, and maintainability.
-
-Backend
-
-Java 17
-
-Spring Boot 3.2.1
-
-Spring Data JPA (database interaction)
-
-Spring Security (authentication and authorization)
-
-JSON Web Tokens (JWT) (secure API authentication)
-
-Lombok (reducing boilerplate code)
-
-Unirest Java (HTTP client)
-
-Database
-
-MySQL
-
-Configured with spring-boot-starter-data-jpa
-
-Uses mysql-connector-j
-
-QR Code Generation
-
-ZXing (Zebra Crossing) library
-
-com.google.zxing:core
-
-com.google.zxing:javase
-
-Email Service
-
-Spring Boot Starter Mail
-
-Configured with Gmail SMTP
-
-Build Tool
-
-Maven
+# Gestion d'une crèche
+
+Inscriptions, présences, suivi des enfants et communication avec les parents.
+
+**Spring Boot 3, Spring Security (JWT), MySQL, ZXing · React + TypeScript · Node.js (Socket.IO)**
+
+- **Back-end Spring Boot** : API REST (enfants, parents, absences, pointages), JWT et rôles, QR codes de pointage.
+- **Front React + TypeScript** : espaces parent et éducateur connectés à l'API.
+- **Service Node.js** : alertes en temps réel aux parents via Socket.IO (modèle non bloquant).
+
+## Architecture
+
+```
+                         ┌───────────────────────────┐
+   Navigateur            │  API Spring Boot  :8080   │
+ ┌──────────────┐  REST  │  JWT + rôles, BCrypt      │──── MySQL
+ │ Front React  │───────▶│  pointages, QR (ZXing)    │
+ │  :3000       │        └─────────────┬─────────────┘
+ │              │                      │ POST /internal/notifications
+ │              │                      │ (clé X-Internal-Key, asynchrone)
+ │              │  Socket.IO   ┌───────▼─────────────┐
+ │              │◀════════════▶│ Service Node.js     │
+ └──────────────┘  (même JWT)  │ Express + Socket.IO │
+                               │  :4000              │
+                               └─────────────────────┘
+```
+
+Quand une éducatrice pointe une arrivée :
+
+1. Le front envoie `POST /pointages` à l'API avec son JWT (rôle `EDUCATEUR` ou `ADMIN`).
+2. Spring enregistre le pointage et répond aussitôt.
+3. Après la validation de la transaction, un écouteur asynchrone transmet l'événement au service Node.
+4. Le service Node le pousse dans la salle Socket.IO du parent concerné : l'alerte s'affiche en direct dans l'espace parent.
+
+### Pourquoi Node.js pour le temps réel ?
+
+- **Connexions longues et nombreuses** : chaque parent connecté garde un WebSocket ouvert, la plupart du temps inactif. La boucle d'événements de Node tient des milliers de connexions sur un seul processus, sans un thread par connexion.
+- **Modèle non bloquant** : le service ne fait que relayer des messages (pas de calcul lourd) ; c'est exactement le cas où l'I/O asynchrone de Node est la plus efficace.
+- **Découplage** : l'API reste sans état et ne dépend pas du temps réel. Si le service Node est arrêté, les pointages sont quand même enregistrés (l'appel est asynchrone, avec un délai court et l'erreur journalisée).
+- **Socket.IO** gère la reconnexion automatique, les salles (une par parent) et le repli si les WebSockets sont bloqués.
+
+### Sécurité
+
+- `/login` vérifie le mot de passe (BCrypt via l'`AuthenticationManager`) et renvoie **401** sinon.
+- Les sockets s'authentifient avec **le même JWT** que l'API (clé Base64URL partagée) ; un parent ne rejoint que sa propre salle et le socket est fermé à l'expiration du jeton.
+- `POST /internal/notifications` n'est accepté qu'avec la clé partagée `X-Internal-Key`.
+- Les éducateurs sont créés par un `ADMIN` ; parents et enfants par un `EDUCATEUR` ou un `ADMIN`.
+- Limite connue : un jeton révoqué par `/logout` reste accepté par le service Node jusqu'à son expiration (24 h), car celui-ci ne consulte pas la table des jetons de l'API.
+
+## Structure
+
+```
+creshe/
+├── creche-main/            API Spring Boot (Java 17, Maven)
+├── notification-service/   Service Node.js + TypeScript (Express, Socket.IO, Vitest)
+└── frontend/               Front React + TypeScript (Vite)
+```
+
+## Principaux endpoints
+
+| Méthode | Route | Accès |
+|---|---|---|
+| POST | `/login` | public |
+| POST | `/educateurs` | ADMIN |
+| POST | `/parents/add`, `/enfants/add` | EDUCATEUR, ADMIN |
+| GET | `/enfants/parent/{username}` | le parent concerné, EDUCATEUR, ADMIN |
+| POST | `/pointages` (`enfantId` ou `qrCode`, `type` = `ARRIVEE`/`DEPART`) | EDUCATEUR, ADMIN |
+| GET | `/pointages/enfant/{id}` | le parent de l'enfant, EDUCATEUR, ADMIN |
+| GET | `/pointages/aujourdhui` | EDUCATEUR, ADMIN |
+| GET | `/pointages/qrcode/{enfantId}` (PNG, contenu `CRECHE-ENFANT-{id}`) | EDUCATEUR, ADMIN |
+
+## Lancer le projet en local
+
+Prérequis : **JDK 17** (avec le compilateur `javac`), **Node.js 20+**, **MySQL 8** démarré.
+
+### Variables communes
+
+Générez une fois les secrets de développement ; les mêmes valeurs servent à l'API et au service Node :
+
+```bash
+export JWT_SECRET_KEY=$(openssl rand -base64 64 | tr -d '\n=' | tr '+/' '-_')   # Base64URL
+export INTERNAL_API_KEY=$(openssl rand -hex 24)
+```
+
+### 1. API Spring Boot (terminal 1)
+
+```bash
+cd creshe/creche-main
+export DB_USERNAME=...          # utilisateur MySQL ayant les droits sur la base creche2
+export DB_PASSWORD=...
+export JWT_SECRET_KEY=...       # valeur générée ci-dessus
+export INTERNAL_API_KEY=...     # valeur générée ci-dessus
+export ADMIN_USERNAME=admin     # premier compte administrateur, créé au démarrage
+export ADMIN_PASSWORD=...
+./mvnw spring-boot:run
+```
+
+L'API écoute sur `http://localhost:8080` (changez-le avec `PORT=8081` si le port est pris). La base `creche2` est créée automatiquement.
+
+### 2. Service de notifications (terminal 2)
+
+```bash
+cd creshe/notification-service
+cp .env.example .env            # puis renseigner JWT_SECRET_KEY et INTERNAL_API_KEY (mêmes valeurs)
+npm install
+npm test                        # tests Vitest
+npm run dev
+```
+
+### 3. Front React (terminal 3)
+
+```bash
+cd creshe/frontend
+cp .env.example .env.local      # à adapter si l'API n'est pas sur le port 8080
+npm install
+npm run dev
+```
+
+Ouvrez <http://localhost:3000>.
+
+### Créer des comptes de test
+
+```bash
+API=http://localhost:8080
+TA=$(curl -s -H 'Content-Type: application/json' -d "{\"username\":\"admin\",\"password\":\"$ADMIN_PASSWORD\"}" $API/login | jq -r .token)
+curl -s -H 'Content-Type: application/json' -H "Authorization: Bearer $TA" \
+  -d '{"firstName":"Sara","lastName":"Edu","username":"edu.sara","password":"test123"}' $API/educateurs
+TE=$(curl -s -H 'Content-Type: application/json' -d '{"username":"edu.sara","password":"test123"}' $API/login | jq -r .token)
+PID=$(curl -s -H 'Content-Type: application/json' -H "Authorization: Bearer $TE" \
+  -d '{"firstName":"Lina","lastName":"Benali","username":"maman.lina","password":"test123","enfant":[]}' $API/parents/add | jq .idU)
+curl -s -H 'Content-Type: application/json' -H "Authorization: Bearer $TE" \
+  -d "{\"firstName\":\"Adam\",\"lastName\":\"Benali\",\"idp\":$PID}" $API/enfants/add
+```
+
+Pour voir le temps réel : connectez-vous avec `edu.sara` dans une fenêtre et `maman.lina` dans une fenêtre de navigation privée. Un clic sur « Pointer l'arrivée » côté éducateur affiche l'alerte immédiatement côté parent.
