@@ -1,0 +1,173 @@
+:root {
+  --encre: #1d2b4f;       /* texte, titres */
+  --papier: #f2f6fb;      /* fond */
+  --craie: #ffffff;       /* surfaces */
+  --crayon: #ffc93c;      /* arrivées */
+  --ardoise: #5d6b85;     /* texte secondaire, départs */
+  --pre: #1f8a5b;         /* présent */
+  --alerte: #b3261e;
+  --trait: #d5deea;
+
+  --titre: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --texte: "Atkinson Hyperlegible", system-ui, sans-serif;
+
+  font-family: var(--texte);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--encre);
+  background: var(--papier);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+h1, h2 { font-family: var(--titre); line-height: 1.15; margin: 0; }
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: progress; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; border-radius: 6px; }
+
+.pastille {
+  display: inline-block;
+  width: 26px; height: 26px;
+  border-radius: 50% 50% 50% 8px;
+  background: var(--crayon);
+  box-shadow: 6px -4px 0 -2px var(--encre);
+}
+.pastille.grande { width: 54px; height: 54px; box-shadow: 12px -8px 0 -4px var(--encre); }
+
+.principal {
+  background: var(--encre); color: var(--craie);
+  border: 0; border-radius: 999px; padding: 0.75rem 1.4rem; font-weight: 700;
+}
+.lien {
+  background: none; border: 0; padding: 0.25rem 0; color: var(--ardoise);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.erreur { color: var(--alerte); font-weight: 700; }
+.vide { color: var(--ardoise); max-width: 46ch; }
+
+/* Connexion */
+.connexion { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; }
+.connexion-carte { width: min(100%, 400px); }
+.connexion-carte h1 { font-size: 3.4rem; margin-top: 1.25rem; }
+.sous-titre { color: var(--ardoise); margin: 0.25rem 0 2rem; }
+form { display: grid; gap: 1.1rem; }
+label { display: grid; gap: 0.35rem; font-weight: 700; }
+input {
+  font: inherit; padding: 0.7rem 0.9rem; border-radius: 12px;
+  border: 2px solid var(--trait); background: var(--craie); color: var(--encre);
+}
+input:focus { border-color: var(--encre); outline: none; }
+
+/* En-tête */
+.entete {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem); background: var(--craie);
+  border-bottom: 2px solid var(--trait);
+}
+.entete h1 { font-size: 1.6rem; margin-right: auto; }
+.qui { font-weight: 700; }
+.direct { font-size: 0.9rem; color: var(--ardoise); display: flex; align-items: center; gap: 0.4rem; }
+.direct::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--trait); }
+.direct-connecte::before { background: var(--pre); }
+.direct-deconnecte::before { background: var(--alerte); }
+
+/* Espace éducateur */
+.educateur {
+  display: grid; grid-template-columns: 1fr minmax(260px, 340px); gap: 2rem;
+  padding: 2rem clamp(1rem, 4vw, 2.5rem); align-items: start;
+}
+.bandeau { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.bandeau h2 { font-size: 2rem; }
+.bandeau h2::first-letter { text-transform: uppercase; }
+.bandeau strong { font-family: var(--titre); font-size: 1.6rem; }
+
+.casiers {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;
+}
+/* Chaque enfant est une étiquette de casier : un onglet coloré en haut indique la présence */
+.casier {
+  position: relative; background: var(--craie); border: 2px solid var(--trait);
+  border-radius: 6px 6px 18px 18px; padding: 1.4rem 1.1rem 1rem;
+  display: grid; gap: 0.8rem;
+}
+.casier::before {
+  content: ""; position: absolute; top: -2px; left: 1.1rem; right: 1.1rem; height: 8px;
+  border-radius: 0 0 8px 8px; background: var(--trait);
+}
+.casier.present { border-color: var(--pre); }
+.casier.present::before { background: var(--pre); }
+.casier.parti::before { background: var(--ardoise); }
+.etiquette { display: flex; gap: 0.8rem; align-items: center; }
+.initiale {
+  width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+  font-family: var(--titre); font-weight: 800; font-size: 1.8rem;
+  background: var(--papier); color: var(--encre);
+}
+.present .initiale { background: var(--crayon); }
+.prenom { font-family: var(--titre); font-weight: 700; font-size: 1.35rem; line-height: 1.1; }
+.nom { color: var(--ardoise); }
+.etat { font-size: 0.95rem; color: var(--ardoise); }
+.present .etat { color: var(--pre); font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; }
+.arrivee, .depart { border: 0; border-radius: 999px; padding: 0.65rem 1rem; font-weight: 700; flex: 1 0 auto; white-space: nowrap; }
+.arrivee { background: var(--crayon); color: var(--encre); }
+.depart { background: var(--craie); color: var(--encre); border: 2px solid var(--encre); }
+
+.journal { background: var(--craie); border-radius: 18px; padding: 1.4rem; border: 2px solid var(--trait); position: sticky; top: 1rem; }
+.journal h2 { font-size: 1.4rem; margin-bottom: 1rem; }
+.journal ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
+.journal li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.5rem; padding: 0.45rem 0 0.45rem 0.8rem; border-left: 4px solid var(--trait); }
+.journal li.j-arrivee { border-left-color: var(--crayon); }
+.journal li.j-depart { border-left-color: var(--ardoise); }
+.journal time { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.voile { position: fixed; inset: 0; background: rgb(29 43 79 / 0.55); display: grid; place-items: center; padding: 1rem; }
+.qr { background: var(--craie); border-radius: 18px; padding: 1.5rem; max-width: 320px; display: grid; gap: 1rem; text-align: center; }
+.qr img { width: 250px; height: 250px; margin: 0 auto; image-rendering: pixelated; }
+
+/* Espace parent */
+.parent { max-width: 720px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 2rem) 4rem; display: grid; gap: 2.5rem; }
+.enfant { display: grid; gap: 1rem; }
+/* La phrase de statut est l'élément central de l'espace parent */
+.phrase {
+  font-family: var(--titre); font-weight: 800; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.05;
+  padding: 1.2rem 1.4rem; border-radius: 6px 6px 24px 24px; background: var(--craie);
+  border-top: 10px solid var(--trait);
+}
+.statut-present .phrase { border-top-color: var(--pre); }
+.statut-parti .phrase { border-top-color: var(--ardoise); }
+.enfant h2, .alertes h2 { font-size: 1.25rem; }
+.historique { list-style: none; margin: 0; padding: 0; }
+.historique li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--trait); }
+.quand::first-letter { text-transform: uppercase; }
+.historique .j-arrivee, .historique .j-depart { font-weight: 700; padding: 0 0.6rem; border-radius: 999px; }
+.historique .j-arrivee { background: var(--crayon); }
+.historique .j-depart { background: var(--papier); color: var(--ardoise); }
+.alertes ul { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
+.alertes time { font-weight: 700; margin-right: 0.5rem; }
+
+/* Alerte en direct : seul mouvement de l'interface, déclenché par un pointage */
+.alerte-direct {
+  position: fixed; left: 50%; top: 1rem; transform: translateX(-50%);
+  max-width: calc(100% - 2rem); padding: 0.9rem 1.3rem; border-radius: 16px;
+  font-size: 1.05rem; background: var(--encre); color: var(--craie);
+  box-shadow: 0 12px 30px rgb(29 43 79 / 0.3);
+  animation: arrivee-alerte 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  z-index: 10;
+}
+.alerte-direct.arrivee { border-left: 10px solid var(--crayon); }
+.alerte-direct.depart { border-left: 10px solid var(--ardoise); }
+@keyframes arrivee-alerte {
+  from { transform: translate(-50%, -140%); }
+  to { transform: translate(-50%, 0); }
+}
+
+@media (max-width: 820px) {
+  .educateur { grid-template-columns: 1fr; }
+  .journal { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alerte-direct { animation: none; }
+}
