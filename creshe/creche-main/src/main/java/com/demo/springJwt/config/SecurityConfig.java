@@ -32,6 +32,8 @@ import com.demo.springJwt.service.UserDetailsServiceImp;
 @EnableWebSecurity
 public class SecurityConfig implements WebMvcConfigurer {
 
+    private static final String[] PERSONNEL = {"EDUCATEUR", "ADMIN"};
+
     private final UserDetailsServiceImp userDetailsServiceImp;
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -54,22 +56,34 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .cors(cors -> cors.configurationSource(configurationSource()))
                 .authorizeHttpRequests(
                         req->req
-                                .requestMatchers(HttpMethod.POST, "/pointages").hasAnyAuthority("EDUCATEUR", "ADMIN")
-                                .requestMatchers("/pointages/aujourdhui", "/pointages/qrcode/**").hasAnyAuthority("EDUCATEUR", "ADMIN")
+                                // Inscriptions d'un enfant : le parent pour ses enfants, ou le personnel
+                                // (avant la lecture publique des activités et événements)
+                                .requestMatchers("/activites/*/inscriptions/**", "/evenements/*/inscriptions/**").authenticated()
+
+                                // --- Public ---
+                                .requestMatchers("/login", "/error").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/preins/add", "/preins/valide").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/activites/**", "/evenements/**", "/newsletters/**",
+                                        "/programmes/**", "/educateurs/**").permitAll()
+
+                                // --- Administration ---
+                                .requestMatchers("/users/**", "/admin/**", "/preins/**", "/educateurs/**").hasAuthority("ADMIN")
+
+                                // --- Pointages ---
+                                .requestMatchers(HttpMethod.POST, "/pointages").hasAnyAuthority(PERSONNEL)
+                                .requestMatchers("/pointages/aujourdhui", "/pointages/qrcode/**").hasAnyAuthority(PERSONNEL)
                                 .requestMatchers("/pointages/**").authenticated()
+
+                                // --- Enfants et parents ---
                                 .requestMatchers("/enfants/parent/**").authenticated()
-                                // Comptes : lecture libre, écriture réservée au personnel
-                                .requestMatchers(HttpMethod.GET, "/educateurs/**").permitAll()
-                                .requestMatchers("/educateurs/**").hasAuthority("ADMIN")
-                                .requestMatchers("/parents/add", "/parents/delete/**").hasAnyAuthority("EDUCATEUR", "ADMIN")
-                                .requestMatchers("/enfants/add", "/enfants/delete/**").hasAnyAuthority("EDUCATEUR", "ADMIN")
-                                .requestMatchers("/login","/error","/preins/**","/users/**","/enfants/**","/chat/**",
-                        "/newsletters/**","/profils/**","/activites/**","/parents/all","/evenements/**","/inscriptionsE/**","/educateurs/**","/programmes/**")
-                                .permitAll()
-                                 .requestMatchers("/admin/**").hasAuthority("ADMIN")
-                                .anyRequest()
-                                .authenticated()
-                                
+                                .requestMatchers("/enfants/**", "/parents/**").hasAnyAuthority(PERSONNEL)
+
+                                // --- Contenus gérés par le personnel ---
+                                .requestMatchers("/activites/**", "/evenements/**", "/newsletters/**", "/programmes/**",
+                                        "/inscriptionsA/**", "/inscriptionsE/**", "/examens/**", "/badges/**", "/profils/**",
+                                        "/qr/**").hasAnyAuthority(PERSONNEL)
+
+                                .anyRequest().authenticated()
                 ).userDetailsService(userDetailsServiceImp)
                 .sessionManagement(session->session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
