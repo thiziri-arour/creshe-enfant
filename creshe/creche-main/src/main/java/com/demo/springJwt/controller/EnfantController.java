@@ -41,8 +41,11 @@ public class EnfantController {
     @GetMapping("/parent/{username}")
     public ResponseEntity<List<EnfantResume>> getEnfantsDuParent(@PathVariable String username,
                                                                 Authentication auth) {
-        boolean estParent = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("PARENT"));
-        if (estParent && !auth.getName().equals(username)) {
+        boolean personnel = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("EDUCATEUR") || a.getAuthority().equals("ADMIN"));
+        boolean parentConcerne = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("PARENT"))
+                && auth.getName().equals(username);
+        if (!personnel && !parentConcerne) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
         return ResponseEntity.ok(enfantService.getEnfantsDuParent(username));

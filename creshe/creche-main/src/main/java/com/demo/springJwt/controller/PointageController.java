@@ -66,15 +66,22 @@ public class PointageController {
         return qrCodeGeneratorService.generateQrCodeImage(PointageService.QR_PREFIX + enfantId, 250, 250);
     }
 
+    /** Personnel (EDUCATEUR/ADMIN) : accès libre. Parent : seulement ses enfants. Sinon 403. */
     private void verifierAcces(Long enfantId, Authentication auth) {
-        boolean estParent = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("PARENT"));
-        if (!estParent) {
+        if (aRole(auth, "EDUCATEUR") || aRole(auth, "ADMIN")) {
             return;
         }
-        Enfant enfant = enfantRepository.findById(enfantId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Enfant introuvable"));
-        if (enfant.getParent() == null || !auth.getName().equals(enfant.getParent().getUsername())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        if (aRole(auth, "PARENT")) {
+            Enfant enfant = enfantRepository.findById(enfantId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Enfant introuvable"));
+            if (enfant.getParent() != null && auth.getName().equals(enfant.getParent().getUsername())) {
+                return;
+            }
         }
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+
+    private static boolean aRole(Authentication auth, String role) {
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(role));
     }
 }
