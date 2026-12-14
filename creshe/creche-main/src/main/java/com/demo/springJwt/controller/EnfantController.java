@@ -1,14 +1,14 @@
 package com.demo.springJwt.controller;
 
-import org.aspectj.weaver.bcel.UnwovenClassFile.ChildClass;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import com.demo.springJwt.model.ChildDto;
 import com.demo.springJwt.model.Enfant;
+import com.demo.springJwt.model.EnfantResume;
 import com.demo.springJwt.service.EnfantService;
 
 import java.util.List;
@@ -36,6 +36,17 @@ public class EnfantController {
     //     return enfant.map(value -> ResponseEntity.ok().body(value))
     //                  .orElseGet(() -> ResponseEntity.notFound().build());
     // }
+
+    /** Enfants d'un parent : le parent lui-même, ou le personnel de la crèche. */
+    @GetMapping("/parent/{username}")
+    public ResponseEntity<List<EnfantResume>> getEnfantsDuParent(@PathVariable String username,
+                                                                Authentication auth) {
+        boolean estParent = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("PARENT"));
+        if (estParent && !auth.getName().equals(username)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        return ResponseEntity.ok(enfantService.getEnfantsDuParent(username));
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<ChildDto> getEnfantById(@PathVariable Long id) {

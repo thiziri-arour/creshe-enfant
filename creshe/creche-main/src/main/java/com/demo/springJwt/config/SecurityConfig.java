@@ -57,6 +57,7 @@ public class SecurityConfig implements WebMvcConfigurer {
                                 .requestMatchers(HttpMethod.POST, "/pointages").hasAnyAuthority("EDUCATEUR", "ADMIN")
                                 .requestMatchers("/pointages/aujourdhui", "/pointages/qrcode/**").hasAnyAuthority("EDUCATEUR", "ADMIN")
                                 .requestMatchers("/pointages/**").authenticated()
+                                .requestMatchers("/enfants/parent/**").authenticated()
                                 .requestMatchers("/login","/preins/**","/users/**","/enfants/**","/chat/**",
                         "/newsletters/**","/profils/**","/activites/**","/parents/all","/evenements/**","/inscriptionsE/**","/educateurs/**","/programmes/**")
                                 .permitAll()

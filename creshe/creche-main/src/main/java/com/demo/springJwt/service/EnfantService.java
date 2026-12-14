@@ -4,6 +4,8 @@ import org.springframework.stereotype.Service;
 
 import com.demo.springJwt.model.ChildDto;
 import com.demo.springJwt.model.Enfant;
+import com.demo.springJwt.model.EnfantResume;
+import com.demo.springJwt.model.TypePointage;
 import com.demo.springJwt.model.Parent;
 import com.demo.springJwt.repository.EnfantRepository;
 import com.demo.springJwt.repository.ParentRepository;
@@ -62,6 +64,20 @@ parentRepository.save(parent);
 
 
         return enfant2;
+    }
+
+    @Autowired
+    private PointageService pointageService;
+
+    /** Enfants d'un parent, avec PRESENT / PARTI / NON_ARRIVE selon le dernier pointage du jour. */
+    public List<EnfantResume> getEnfantsDuParent(String username) {
+        return enfantRepository.findByParentUsername(username).stream()
+                .map(e -> new EnfantResume(
+                        e.getIdEn(), e.getFirstName(), e.getLastName(), e.getBirth(), e.getGender(),
+                        pointageService.dernierPointageDuJour(e.getIdEn())
+                                .map(t -> t == TypePointage.ARRIVEE ? "PRESENT" : "PARTI")
+                                .orElse("NON_ARRIVE")))
+                .toList();
     }
 
     public void deleteEnfant(Long id) {
