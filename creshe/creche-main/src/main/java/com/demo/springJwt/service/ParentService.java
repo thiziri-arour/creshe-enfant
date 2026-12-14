@@ -10,7 +10,11 @@ import com.demo.springJwt.repository.ParentRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.demo.springJwt.repository.UserRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +37,18 @@ public class ParentService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private UserRepository userRepository;
+
     public Parent addParent(Parent parent) {
+        if (parent.getUsername() == null || parent.getUsername().isBlank()
+                || parent.getPassword() == null || parent.getPassword().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nom d'utilisateur et mot de passe obligatoires");
+        }
+        if (userRepository.existsByUsername(parent.getUsername())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce nom d'utilisateur existe déjà");
+        }
+        parent.setIdU(null);
         parent.setPassword(passwordEncoder.encode(parent.getPassword()));
         parent.setRole(Role.PARENT);
         if (parent.getEnfant() == null) {
