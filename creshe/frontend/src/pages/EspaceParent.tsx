@@ -7,6 +7,7 @@ import { useNotifications } from "../useNotifications";
 function phraseStatut(e: EnfantResume, dernier?: Pointage) {
   if (e.statut === "PRESENT") return `${e.firstName} est à la crèche${dernier ? ` depuis ${heure(dernier.horodatage)}` : ""}.`;
   if (e.statut === "PARTI") return `${e.firstName} a quitté la crèche${dernier ? ` à ${heure(dernier.horodatage)}` : ""}.`;
+  if (e.statut === "ABSENT") return `${e.firstName} est absent(e) aujourd'hui.`;
   return `${e.firstName} n'est pas encore arrivé(e) aujourd'hui.`;
 }
 

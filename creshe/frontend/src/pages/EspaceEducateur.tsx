@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, ApiError, heure, jour, type Enfant, type NotificationPointage, type Pointage, type TypePointage } from "../api";
+import { api, ApiError, heure, jour, type Absence, type Enfant, type NotificationPointage, type Pointage, type TypePointage } from "../api";
 import { useAuth } from "../auth";
 import { Entete } from "../components/Entete";
 import { useNotifications } from "../useNotifications";
@@ -9,6 +9,7 @@ export function EspaceEducateur() {
   const token = session!.token;
   const [enfants, setEnfants] = useState<Enfant[]>([]);
   const [journal, setJournal] = useState<Pointage[]>([]);
+  const [absents, setAbsents] = useState<Map<number, Absence>>(new Map());
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState<number | null>(null);
   const [qr, setQr] = useState<{ enfant: Enfant; url: string } | null>(null);
@@ -23,9 +24,14 @@ export function EspaceEducateur() {
 
   const charger = useCallback(async () => {
     try {
-      const [liste, duJour] = await Promise.all([api.enfants(token), api.pointagesDuJour(token)]);
+      const [liste, duJour, absences] = await Promise.all([
+        api.enfants(token),
+        api.pointagesDuJour(token),
+        api.absencesDuJour(token),
+      ]);
       setEnfants(liste);
       setJournal(duJour);
+      setAbsents(new Map(absences.map((a) => [a.enfantId, a])));
     } catch (e) {
       gererErreur(e);
     }
@@ -95,8 +101,9 @@ export function EspaceEducateur() {
               {enfants.map((enfant) => {
                 const p = dernier.get(enfant.idEn);
                 const present = p?.type === "ARRIVEE";
+                const absence = !p ? absents.get(enfant.idEn) : undefined;
                 return (
-                  <li key={enfant.idEn} className={`casier ${present ? "present" : p ? "parti" : ""}`}>
+                  <li key={enfant.idEn} className={`casier ${present ? "present" : p ? "parti" : absence ? "absent" : ""}`}>
                     <div className="etiquette">
                       <span className="initiale" aria-hidden="true">
                         {enfant.firstName.charAt(0)}
@@ -111,7 +118,9 @@ export function EspaceEducateur() {
                         ? `Arrivé(e) à ${heure(p!.horodatage)}`
                         : p
                           ? `Parti(e) à ${heure(p.horodatage)}`
-                          : "Pas encore arrivé(e)"}
+                          : absence
+                            ? `Absent(e)${absence.raison ? ` : ${absence.raison}` : ""}`
+                            : "Pas encore arrivé(e)"}
                     </p>
                     <div className="actions">
                       {present ? (
