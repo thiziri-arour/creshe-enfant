@@ -1,5 +1,8 @@
 package com.demo.springJwt.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -44,6 +47,7 @@ public class UserApp implements UserDetails {
     private String username;
 
     @Column(name = "password")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     @Temporal(TemporalType.DATE)
@@ -68,6 +72,7 @@ public class UserApp implements UserDetails {
 
 
     @OneToMany(mappedBy = "user")
+    @JsonIgnore
     private List<Token> tokens;
 
   
@@ -96,8 +101,9 @@ public class UserApp implements UserDetails {
    
 
     @Override
+    @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(role.name()));
+        return role == null ? List.of() : List.of(new SimpleGrantedAuthority(role.name()));
     }
 
 }
