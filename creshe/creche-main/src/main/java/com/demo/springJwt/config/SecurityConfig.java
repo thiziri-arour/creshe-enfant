@@ -63,7 +63,7 @@ public class SecurityConfig implements WebMvcConfigurer {
                                 .requestMatchers("/educateurs/**").hasAuthority("ADMIN")
                                 .requestMatchers("/parents/add", "/parents/delete/**").hasAnyAuthority("EDUCATEUR", "ADMIN")
                                 .requestMatchers("/enfants/add", "/enfants/delete/**").hasAnyAuthority("EDUCATEUR", "ADMIN")
-                                .requestMatchers("/login","/preins/**","/users/**","/enfants/**","/chat/**",
+                                .requestMatchers("/login","/error","/preins/**","/users/**","/enfants/**","/chat/**",
                         "/newsletters/**","/profils/**","/activites/**","/parents/all","/evenements/**","/inscriptionsE/**","/educateurs/**","/programmes/**")
                                 .permitAll()
                                  .requestMatchers("/admin/**").hasAuthority("ADMIN")
