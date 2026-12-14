@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,7 @@ import com.demo.springJwt.model.Pointage;
 import com.demo.springJwt.model.PointageDto;
 import com.demo.springJwt.model.PointageRequest;
 import com.demo.springJwt.model.TypePointage;
+import com.demo.springJwt.notification.PointageEnregistre;
 import com.demo.springJwt.repository.EnfantRepository;
 import com.demo.springJwt.repository.PointageRepository;
 
@@ -26,9 +28,13 @@ public class PointageService {
     private final PointageRepository pointageRepository;
     private final EnfantRepository enfantRepository;
 
-    public PointageService(PointageRepository pointageRepository, EnfantRepository enfantRepository) {
+    private final ApplicationEventPublisher eventPublisher;
+
+    public PointageService(PointageRepository pointageRepository, EnfantRepository enfantRepository,
+                           ApplicationEventPublisher eventPublisher) {
         this.pointageRepository = pointageRepository;
         this.enfantRepository = enfantRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -46,7 +52,10 @@ public class PointageService {
                 .horodatage(LocalDateTime.now())
                 .pointePar(educateurUsername)
                 .build();
-        return PointageDto.from(pointageRepository.save(pointage));
+        PointageDto dto = PointageDto.from(pointageRepository.save(pointage));
+        String parentUsername = enfant.getParent() == null ? null : enfant.getParent().getUsername();
+        eventPublisher.publishEvent(new PointageEnregistre(dto, parentUsername));
+        return dto;
     }
 
     @Transactional(readOnly = true)
