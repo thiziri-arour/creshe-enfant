@@ -61,7 +61,13 @@ export function creerApp(config: Config): { httpServer: HttpServer; io: Server }
   });
 
   io.on("connection", (socket) => {
-    const { username, role } = socket.data.utilisateur as Utilisateur;
+    const { username, role, exp } = socket.data.utilisateur as Utilisateur;
+    // Le socket ne survit pas au jeton : il est fermé à l'expiration du JWT.
+    if (exp) {
+      const delai = Math.min(exp * 1000 - Date.now(), 2_147_483_647);
+      const minuteur = setTimeout(() => socket.disconnect(true), Math.max(delai, 0));
+      socket.on("disconnect", () => clearTimeout(minuteur));
+    }
     // Un parent ne rejoint que sa propre salle : il ne reçoit que les alertes de ses enfants.
     if (role === "PARENT") socket.join(salleParent(username));
     if (role === "EDUCATEUR" || role === "ADMIN") socket.join(SALLE_PERSONNEL);

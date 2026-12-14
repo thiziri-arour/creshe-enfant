@@ -23,7 +23,7 @@ const notification = (parentUsername: string): NotificationPointage => ({
 
 describe("verifierJeton", () => {
   it("accepte un jeton signé avec la clé partagée", () => {
-    expect(verifierJeton(jeton("maman.lina", "PARENT"), CLE)).toEqual({ username: "maman.lina", role: "PARENT" });
+    expect(verifierJeton(jeton("maman.lina", "PARENT"), CLE)).toMatchObject({ username: "maman.lina", role: "PARENT" });
   });
 
   it("refuse un jeton signé avec une autre clé", () => {
@@ -92,6 +92,16 @@ describe("service de notifications", () => {
     await new Promise((r) => setTimeout(r, 100));
     expect(autreNotifie).toBe(false);
   });
+
+  it("ferme le socket quand le jeton expire", async () => {
+    const court = jwt.sign({ sub: "maman.lina", role: "PARENT" }, Buffer.from(CLE, "base64url"), {
+      algorithm: "HS512",
+      expiresIn: 1,
+    });
+    const socket = await connexion(court);
+    await new Promise<void>((resolve) => socket.once("disconnect", () => resolve()));
+    expect(socket.connected).toBe(false);
+  }, 5000);
 
   it("informe aussi le personnel de la crèche", async () => {
     const educ = await connexion(jeton("edu.sara", "EDUCATEUR"));

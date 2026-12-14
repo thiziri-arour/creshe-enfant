@@ -3,6 +3,8 @@ import jwt from "jsonwebtoken";
 export interface Utilisateur {
   username: string;
   role: string;
+  /** Expiration du jeton (secondes depuis l'epoch), si présente. */
+  exp?: number;
 }
 
 /**
@@ -15,5 +17,5 @@ export function verifierJeton(token: string, cleBase64Url: string): Utilisateur 
   if (typeof payload === "string" || !payload.sub) {
     throw new Error("Jeton sans sujet");
   }
-  return { username: payload.sub, role: String(payload.role ?? "") };
+  return { username: payload.sub, role: String(payload.role ?? ""), exp: payload.exp };
 }
