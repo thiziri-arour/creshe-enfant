@@ -1,5 +1,8 @@
 package com.demo.springJwt.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 
 
 import java.sql.Date;
@@ -58,15 +61,16 @@ public class Activite {
         name = "inscriptionact",
         joinColumns = @JoinColumn(name = "activite_id"),
         inverseJoinColumns = @JoinColumn(name = "enfant_id"))
+    @JsonIgnore
     private Set<Enfant> enfants = new HashSet<>();
 
 
    
     
+
+    /** Nombre d'enfants inscrits (la liste nominative est réservée au personnel). */
+    @JsonProperty("nbInscrits")
+    public int getNbInscrits() {
+        return enfants == null ? 0 : enfants.size();
+    }
 }
-
-
-
-
-    
-

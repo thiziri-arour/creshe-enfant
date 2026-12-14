@@ -77,9 +77,13 @@ public class Enfant {
 
    
     @ManyToMany(mappedBy = "enfants")
+    @JsonIgnore
+    @Builder.Default
     private Set<Activite> activites = new HashSet<>();
 
     @ManyToMany(mappedBy = "enfants")
+    @JsonIgnore
+    @Builder.Default
     private Set<Evenement> evenements  = new HashSet<>();
 
     

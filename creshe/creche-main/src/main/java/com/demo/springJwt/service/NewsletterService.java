@@ -2,6 +2,9 @@ package com.demo.springJwt.service;
 
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -16,6 +19,8 @@ import java.util.List;
 @Service
 public class NewsletterService {
 
+    private static final Logger log = LoggerFactory.getLogger(NewsletterService.class);
+
     @Autowired
     private JavaMailSender mailSender;
 
@@ -25,19 +30,30 @@ public class NewsletterService {
     @Autowired
     private NewsletterRepository newsletterRepository;
 
-    public void sendNewsletter(Long newsletterId) {
+    /** Envoie la newsletter à tous les comptes ayant un e-mail ; renvoie le nombre d'envois réussis. */
+    public int sendNewsletter(Long newsletterId) {
         Newsletter newsletter = newsletterRepository.findById(newsletterId)
                 .orElseThrow(() -> new RuntimeException("Newsletter not found"));
 
         List<UserApp> users = userRepository.findAll();
 
+        int envois = 0;
         for (UserApp user : users) {
             String to = user.getEmail();
+            if (to == null || to.isBlank()) {
+                continue;
+            }
             String subject = newsletter.getSubject();
-            String body = "Dear " + user.getFirstName() + ",\n\n" + newsletter.getContent();
-
-            sendEmail(to, subject, body);
+            String body = "Bonjour " + (user.getFirstName() == null ? "" : user.getFirstName()) + ",\n\n"
+                    + newsletter.getContent();
+            try {
+                sendEmail(to, subject, body);
+                envois++;
+            } catch (MailException e) {
+                log.warn("Newsletter non envoyée à {} : {}", to, e.getMessage());
+            }
         }
+        return envois;
     }
 
     private void sendEmail(String to, String subject, String body) {

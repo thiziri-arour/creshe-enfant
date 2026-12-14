@@ -1,5 +1,6 @@
 package com.demo.springJwt.controller;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,10 +28,10 @@ public class NewsletterController {
     private NewsletterRepository newsletterRepository;
 
     @PostMapping("/addnewsletter")
-    public String createAndSendNewsletter(@RequestBody Newsletter newsletter) {
+    public Map<String, Object> createAndSendNewsletter(@RequestBody Newsletter newsletter) {
         Newsletter savedNewsletter = newsletterRepository.save(newsletter);
-        newsletterService.sendNewsletter(savedNewsletter.getId());
-        return "Newsletter created and sent successfully";
+        int envois = newsletterService.sendNewsletter(savedNewsletter.getId());
+        return Map.of("newsletter", savedNewsletter, "emailsEnvoyes", envois);
     }
 
     @DeleteMapping("/{id}")

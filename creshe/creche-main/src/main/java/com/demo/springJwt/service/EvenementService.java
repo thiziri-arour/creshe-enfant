@@ -27,6 +27,9 @@ public class EvenementService {
     }
 
     public Evenement updateEvenement(Evenement evenement) {
+        // Conserver les inscriptions : le corps de la requête ne les contient pas
+        evenementRepository.findById(evenement.getIdE())
+                .ifPresent(existant -> evenement.setEnfants(existant.getEnfants()));
         return evenementRepository.save(evenement);
     }
 
