@@ -5,6 +5,7 @@ import java.util.Arrays;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -52,7 +53,11 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(configurationSource()))
                 .authorizeHttpRequests(
-                        req->req.requestMatchers("/login","/preins/**","/users/**","/enfants/**","/chat/**",
+                        req->req
+                                .requestMatchers(HttpMethod.POST, "/pointages").hasAnyAuthority("EDUCATEUR", "ADMIN")
+                                .requestMatchers("/pointages/aujourdhui", "/pointages/qrcode/**").hasAnyAuthority("EDUCATEUR", "ADMIN")
+                                .requestMatchers("/pointages/**").authenticated()
+                                .requestMatchers("/login","/preins/**","/users/**","/enfants/**","/chat/**",
                         "/newsletters/**","/profils/**","/activites/**","/parents/all","/evenements/**","/inscriptionsE/**","/educateurs/**","/programmes/**")
                                 .permitAll()
                                  .requestMatchers("/admin/**").hasAuthority("ADMIN")
