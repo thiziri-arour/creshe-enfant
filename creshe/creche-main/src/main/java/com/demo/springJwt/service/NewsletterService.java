@@ -50,7 +50,7 @@ public class NewsletterService {
                 sendEmail(to, subject, body);
                 envois++;
             } catch (MailException e) {
-                log.warn("Newsletter non envoyée à {} : {}", to, e.getMessage());
+                log.warn("Newsletter non envoyée au compte {} ({})", user.getIdU(), e.getClass().getSimpleName());
             }
         }
         return envois;
