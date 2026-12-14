@@ -69,14 +69,17 @@ parentRepository.save(parent);
     @Autowired
     private PointageService pointageService;
 
-    /** Enfants d'un parent, avec PRESENT / PARTI / NON_ARRIVE selon le dernier pointage du jour. */
+    @Autowired
+    private AbsenceService absenceService;
+
+    /** Enfants d'un parent, avec PRESENT / PARTI / ABSENT / NON_ARRIVE selon le dernier pointage du jour. */
     public List<EnfantResume> getEnfantsDuParent(String username) {
         return enfantRepository.findByParentUsername(username).stream()
                 .map(e -> new EnfantResume(
                         e.getIdEn(), e.getFirstName(), e.getLastName(), e.getBirth(), e.getGender(),
                         pointageService.dernierPointageDuJour(e.getIdEn())
                                 .map(t -> t == TypePointage.ARRIVEE ? "PRESENT" : "PARTI")
-                                .orElse("NON_ARRIVE")))
+                                .orElse(absenceService.estAbsentAujourdhui(e.getIdEn()) ? "ABSENT" : "NON_ARRIVE")))
                 .toList();
     }
 

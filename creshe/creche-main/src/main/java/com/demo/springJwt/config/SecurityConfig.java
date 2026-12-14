@@ -74,6 +74,12 @@ public class SecurityConfig implements WebMvcConfigurer {
                                 .requestMatchers("/pointages/aujourdhui", "/pointages/qrcode/**").hasAnyAuthority(PERSONNEL)
                                 .requestMatchers("/pointages/**").authenticated()
 
+                                // --- Absences (contrôle parent / personnel dans le service) ---
+                                .requestMatchers("/absences/aujourdhui").hasAnyAuthority(PERSONNEL)
+                                .requestMatchers(HttpMethod.GET, "/absences").hasAnyAuthority(PERSONNEL)
+                                .requestMatchers(HttpMethod.PUT, "/absences/**").hasAnyAuthority(PERSONNEL)
+                                .requestMatchers("/absences/**").authenticated()
+
                                 // --- Enfants et parents ---
                                 .requestMatchers("/enfants/parent/**").authenticated()
                                 .requestMatchers("/enfants/**", "/parents/**").hasAnyAuthority(PERSONNEL)
