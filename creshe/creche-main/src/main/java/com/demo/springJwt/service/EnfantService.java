@@ -2,7 +2,9 @@ package com.demo.springJwt.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.demo.springJwt.model.Activite;
 import com.demo.springJwt.model.ChildDto;
+import com.demo.springJwt.model.Evenement;
 import com.demo.springJwt.model.Enfant;
 import com.demo.springJwt.model.EnfantResume;
 import com.demo.springJwt.model.TypePointage;
@@ -73,13 +75,16 @@ parentRepository.save(parent);
     private AbsenceService absenceService;
 
     /** Enfants d'un parent, avec PRESENT / PARTI / ABSENT / NON_ARRIVE selon le dernier pointage du jour. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public List<EnfantResume> getEnfantsDuParent(String username) {
         return enfantRepository.findByParentUsername(username).stream()
                 .map(e -> new EnfantResume(
                         e.getIdEn(), e.getFirstName(), e.getLastName(), e.getBirth(), e.getGender(),
                         pointageService.dernierPointageDuJour(e.getIdEn())
                                 .map(t -> t == TypePointage.ARRIVEE ? "PRESENT" : "PARTI")
-                                .orElse(absenceService.estAbsentAujourdhui(e.getIdEn()) ? "ABSENT" : "NON_ARRIVE")))
+                                .orElse(absenceService.estAbsentAujourdhui(e.getIdEn()) ? "ABSENT" : "NON_ARRIVE"),
+                        e.getActivites().stream().map(Activite::getIdA).toList(),
+                        e.getEvenements().stream().map(Evenement::getIdE).toList()))
                 .toList();
     }
 
