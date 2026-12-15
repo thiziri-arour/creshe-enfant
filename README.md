@@ -7,7 +7,25 @@ Inscriptions, présences, suivi des enfants et communication avec les parents.
 - **Back-end Spring Boot** : API REST (enfants, parents, absences, pointages, activités, événements, actualités), JWT et rôles, QR codes de pointage.
 - **Front React + TypeScript** : espaces parent et éducateur connectés à l'API.
 
-## Ce que permet le site
+## Démo en un coup d'œil
+
+Lancez l'API avec `DEMO_DATA=true` sur une base vide : la crèche fictive « Les Petits Pas » est créée avec ses contenus, son équipe, des enfants, des pointages du jour, une absence, l'agenda, des actualités, deux préinscriptions à traiter et un message.
+
+| Compte | Rôle | Pour voir |
+|---|---|---|
+| `directrice` | ADMIN | gestion du site, préinscriptions, messages |
+| `edu.sara`, `edu.yanis` | EDUCATEUR | pointage, absences, activités |
+| `maman.lina`, `papa.karim` | PARENT | espace famille, alertes en direct |
+
+Mot de passe de tous les comptes de démo : `demo1234` (modifiable avec `DEMO_PASSWORD`). Uniquement pour une démo locale.
+
+## Site public
+
+Visible sans connexion : **accueil**, **programme** (journée type et thèmes par section), **équipe**, **agenda**, **actualités**, **préinscription** et **contact**. Tous les contenus sont stockés dans MySQL et modifiables par l'admin (onglet « Site public »).
+
+Parcours d'une préinscription : le visiteur dépose sa demande → l'admin l'accepte → le compte parent et la fiche de l'enfant sont créés, les identifiants s'affichent une seule fois → la famille se connecte à son espace. Si un parent du même nom existe déjà avec cet e-mail, l'enfant est rattaché à son compte. Pas de paiement en ligne.
+
+## Ce que permet l'espace connecté
 
 | | Parent | Éducateur / admin |
 |---|---|---|
@@ -15,7 +33,9 @@ Inscriptions, présences, suivi des enfants et communication avec les parents.
 | **Absences** | Signaler l'absence d'un enfant, suivre son traitement | Absences récentes et à venir, justifier ou non, saisir une absence |
 | **Activités** | Voir les activités et événements, y inscrire ses enfants | Programmer, supprimer, voir les inscrits |
 | **Actualités** | Lire les actualités de la crèche | Publier (et envoyer par e-mail si la messagerie est configurée) |
-| **Préinscriptions** | | Liste des demandes et de leur acompte (admin uniquement) |
+| **Préinscriptions** | | Accepter (création du compte) ou refuser les demandes (admin) |
+| **Messages** | | Messages du formulaire de contact (admin) |
+| **Site public** | | Infos, sections, programme et équipe (admin) |
 - **Service Node.js** : alertes en temps réel aux parents via Socket.IO (modèle non bloquant).
 
 ## Architecture
@@ -57,8 +77,7 @@ Quand une éducatrice pointe une arrivée :
 - Les éducateurs sont créés par un `ADMIN` ; parents et enfants par un `EDUCATEUR` ou un `ADMIN`.
 - Limites connues :
   - un jeton révoqué par `/logout` reste accepté par le service Node jusqu'à son expiration (24 h), car celui-ci ne consulte pas la table des jetons de l'API ;
-  - le retour de paiement `POST /preins/valide` ne vérifie pas la signature du prestataire (Chargily) : n'importe qui peut marquer un acompte comme payé ;
-  - la clé de test Chargily est écrite dans `PreinsService.java` ; elle devrait venir d'une variable d'environnement.
+  - les formulaires publics n'ont pas de limitation de débit, seulement un champ piège anti-robots.
 
 ## Structure
 
@@ -90,7 +109,11 @@ creshe/
 | POST | `/activites/add`, `/evenements`, `/newsletters/addnewsletter` | EDUCATEUR, ADMIN |
 | POST / DELETE | `/activites/{id}/inscriptions/{enfantId}` (idem `/evenements`) | le parent de l'enfant, EDUCATEUR, ADMIN |
 | GET | `/activites/{id}/inscriptions` (idem `/evenements`) | EDUCATEUR, ADMIN |
-| GET / DELETE | `/preins/Allpreins`, `/preins/delete/{id}` | ADMIN |
+| GET | `/site/infos`, `/site/sections`, `/site/programme`, `/site/equipe` | public |
+| PUT / POST / DELETE | `/site/**` | ADMIN |
+| POST | `/preins/add`, `/contact` | public (champ piège anti-robots) |
+| GET / POST / DELETE | `/preins/Allpreins`, `/preins/{id}/accepter`, `/preins/{id}/refuser`, `/preins/delete/{id}` | ADMIN |
+| GET / PUT / DELETE | `/contact`, `/contact/{id}/lu`, `/contact/{id}` | ADMIN |
 | * | `/users/**` | ADMIN |
 
 ## Lancer le projet en local
@@ -116,6 +139,7 @@ export JWT_SECRET_KEY=...       # valeur générée ci-dessus
 export INTERNAL_API_KEY=...     # valeur générée ci-dessus
 export ADMIN_USERNAME=admin     # premier compte administrateur, créé au démarrage
 export ADMIN_PASSWORD=...
+export DEMO_DATA=true           # facultatif : remplit une base vide avec la crèche de démo
 ./mvnw spring-boot:run
 ```
 
@@ -142,7 +166,14 @@ npm run dev
 
 Ouvrez <http://localhost:3000>.
 
-### Créer des comptes de test
+### Tests
+
+```bash
+cd creshe/creche-main && ./mvnw test      # base H2 en mémoire, MySQL non requis
+cd creshe/notification-service && npm test
+```
+
+### Créer des comptes de test à la main (sans `DEMO_DATA`)
 
 ```bash
 API=http://localhost:8080
