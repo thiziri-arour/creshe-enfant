@@ -137,7 +137,7 @@ class PreinsServiceTest {
     }
 
     @Test
-    void accepter_emailExistantMaisAutreNom_creeUnNouveauCompte() {
+    void accepter_emailExistantMaisAutreNom_409() {
         enAttente("lina@exemple.dz");
         Parent autre = new Parent();
         autre.setIdU(5L);
@@ -145,11 +145,9 @@ class PreinsServiceTest {
         autre.setLastName("Haddad");
         when(parentRepo.findByEmail("lina@exemple.dz")).thenReturn(Optional.of(autre));
 
-        AcceptationPreinscription r = service.accepter(1L);
-
-        assertThat(r.compteExistant()).isFalse();
-        assertThat(r.parentId()).isEqualTo(10L);
-        verify(parentRepo).save(any());
+        assertThatThrownBy(() -> service.accepter(1L)).hasMessageContaining("409");
+        verify(parentRepo, never()).save(any());
+        verify(enfantRepo, never()).save(any());
     }
 
     @Test

@@ -88,8 +88,14 @@ public class PreinsService {
         Preins p = enAttente(id);
         // Rattachement à un compte existant seulement si l'e-mail ET le nom du parent correspondent :
         // un e-mail seul (non vérifié) ne suffit pas à lier un enfant au compte de quelqu'un d'autre.
-        Optional<Parent> existant = parentRepository.findByEmail(p.getEmail())
-                .filter(par -> memeNom(par.getFirstName(), p.getFirstNameP()) && memeNom(par.getLastName(), p.getLastNameP()));
+        // Même e-mail mais autre nom : on bloque pour vérification plutôt que de créer un doublon.
+        Optional<Parent> existant = parentRepository.findByEmail(p.getEmail());
+        if (existant.isPresent()
+                && !(memeNom(existant.get().getFirstName(), p.getFirstNameP())
+                        && memeNom(existant.get().getLastName(), p.getLastNameP()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Un compte parent utilise déjà cet e-mail sous un autre nom : vérifiez la demande avec la famille");
+        }
         Parent parent;
         String motDePasse = null;
         if (existant.isPresent()) {
