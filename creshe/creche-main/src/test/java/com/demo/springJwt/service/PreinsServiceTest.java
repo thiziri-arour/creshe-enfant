@@ -124,6 +124,8 @@ class PreinsServiceTest {
         Parent existant = new Parent();
         existant.setIdU(5L);
         existant.setUsername("maman.lina");
+        existant.setFirstName("lina");
+        existant.setLastName("BENALI");
         when(parentRepo.findByEmail("lina@exemple.dz")).thenReturn(Optional.of(existant));
 
         AcceptationPreinscription r = service.accepter(1L);
@@ -132,6 +134,22 @@ class PreinsServiceTest {
         assertThat(r.motDePasseProvisoire()).isNull();
         assertThat(r.username()).isEqualTo("maman.lina");
         verify(parentRepo, never()).save(any());
+    }
+
+    @Test
+    void accepter_emailExistantMaisAutreNom_creeUnNouveauCompte() {
+        enAttente("lina@exemple.dz");
+        Parent autre = new Parent();
+        autre.setIdU(5L);
+        autre.setFirstName("Sonia");
+        autre.setLastName("Haddad");
+        when(parentRepo.findByEmail("lina@exemple.dz")).thenReturn(Optional.of(autre));
+
+        AcceptationPreinscription r = service.accepter(1L);
+
+        assertThat(r.compteExistant()).isFalse();
+        assertThat(r.parentId()).isEqualTo(10L);
+        verify(parentRepo).save(any());
     }
 
     @Test

@@ -86,7 +86,10 @@ public class PreinsService {
     @Transactional
     public AcceptationPreinscription accepter(Long id) {
         Preins p = enAttente(id);
-        Optional<Parent> existant = parentRepository.findByEmail(p.getEmail());
+        // Rattachement à un compte existant seulement si l'e-mail ET le nom du parent correspondent :
+        // un e-mail seul (non vérifié) ne suffit pas à lier un enfant au compte de quelqu'un d'autre.
+        Optional<Parent> existant = parentRepository.findByEmail(p.getEmail())
+                .filter(par -> memeNom(par.getFirstName(), p.getFirstNameP()) && memeNom(par.getLastName(), p.getLastNameP()));
         Parent parent;
         String motDePasse = null;
         if (existant.isPresent()) {
@@ -159,6 +162,10 @@ public class PreinsService {
             sb.append(ALPHABET.charAt(RANDOM.nextInt(ALPHABET.length())));
         }
         return sb.toString();
+    }
+
+    private static boolean memeNom(String a, String b) {
+        return a != null && b != null && a.strip().equalsIgnoreCase(b.strip());
     }
 
     private static boolean vide(String s) {
