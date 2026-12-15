@@ -4,7 +4,6 @@ package com.demo.springJwt.controller;
 import java.util.List;
 import java.util.Optional;
 
-import org.apache.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -52,7 +51,7 @@ public class ParentController {
     @PostMapping("/add")
     public ResponseEntity<Parent> addParent(@RequestBody Parent parent) {
         Parent newParent = parentService.addParent(parent);
-        return ResponseEntity.status(HttpStatus.SC_CREATED).body(newParent);
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(newParent);
     }
 
     @DeleteMapping("/delete/{id}")

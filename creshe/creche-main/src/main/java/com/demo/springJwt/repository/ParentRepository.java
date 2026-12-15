@@ -11,5 +11,7 @@ import com.demo.springJwt.model.Parent;
 public interface ParentRepository extends JpaRepository<Parent, Long>{
 
     Optional<Parent> findByUsername(String username);
+
+    Optional<Parent> findByEmail(String email);
     
 }

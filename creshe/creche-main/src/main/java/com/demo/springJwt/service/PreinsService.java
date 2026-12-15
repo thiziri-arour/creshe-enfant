@@ -1,158 +1,167 @@
 package com.demo.springJwt.service;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
-import com.demo.springJwt.model.Preins;
-import com.demo.springJwt.repository.PreinsRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import com.mashape.unirest.http.HttpResponse;
-import com.mashape.unirest.http.JsonNode;
-import com.mashape.unirest.http.Unirest;
-import com.mashape.unirest.http.exceptions.UnirestException;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.demo.springJwt.model.AcceptationPreinscription;
+import com.demo.springJwt.model.Enfant;
+import com.demo.springJwt.model.Parent;
+import com.demo.springJwt.model.Preins;
+import com.demo.springJwt.model.PreinscriptionRequest;
+import com.demo.springJwt.model.Role;
+import com.demo.springJwt.model.StatutPreinscription;
+import com.demo.springJwt.repository.EnfantRepository;
+import com.demo.springJwt.repository.ParentRepository;
+import com.demo.springJwt.repository.PreinsRepository;
+import com.demo.springJwt.repository.UserRepository;
 
 @Service
 public class PreinsService {
 
+    private static final String ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final SecureRandom RANDOM = new SecureRandom();
 
+    private final PreinsRepository preinsRepository;
+    private final ParentRepository parentRepository;
+    private final EnfantRepository enfantRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-@Autowired
-    private  PreinsRepository preinsRepository;
-
-
-
-
-    public String createPreinsWithPayment(Preins preins) throws UnirestException, JsonProcessingException {
-        
-        Preins savedPreins = preinsRepository.save(preins);
-
-        Map<String, Object> requestBody = new HashMap<>();
-        Map<String, Object> item = new HashMap<>();
-        Map<String, Object> meta= new HashMap<>();
-        meta.put("idpre", savedPreins.getIdU());
-      
-        item.put("price", "01hwxdg85zqxtfyd0n0v25xcja");
-        item.put("quantity", 1);
-        requestBody.put("items", new Object[] { item });
-        requestBody.put("metadata", meta);
-        requestBody.put("success_url", "https://your-cool-website.com/payments/success");
-   
-ObjectMapper objectMapper = new ObjectMapper();
-
-String requestBodyJson = objectMapper.writeValueAsString(requestBody);
-
-
-       HttpResponse<JsonNode> response = Unirest.post("https://pay.chargily.net/test/api/v2/checkouts")
- .header("Authorization", "Bearer test_sk_zM6JrQRgakLBxr9e8EQL3UnEqz5Dvp5aBiZ4cibW")
- .header("Content-Type", "application/json")
- .body(requestBodyJson)
- .asJson();
-
-
-       return response.getBody().toString();
+    public PreinsService(PreinsRepository preinsRepository, ParentRepository parentRepository,
+                         EnfantRepository enfantRepository, UserRepository userRepository,
+                         PasswordEncoder passwordEncoder) {
+        this.preinsRepository = preinsRepository;
+        this.parentRepository = parentRepository;
+        this.enfantRepository = enfantRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-/* 
-    public String createPreinsWithPayment() throws UnirestException, JsonProcessingException {
-      // Création de la préinscription avec le paiement
-      Map<String, Object> requestBody = new HashMap<>();
-      Map<String, Object> item = new HashMap<>();
-      item.put("price", "01hwxdg85zqxtfyd0n0v25xcja");
-      item.put("quantity", 1);
-      requestBody.put("items", new Object[]{item});
-      requestBody.put("success_url", "https://your-cool-website.com/payment/success");
+    /** Enregistre une demande ; renvoie vide (sans erreur) si le champ piège est rempli. */
+    public Optional<Preins> deposer(PreinscriptionRequest r) {
+        if (r.siteWeb() != null && !r.siteWeb().isBlank()) {
+            return Optional.empty();
+        }
+        if (vide(r.firstName()) || vide(r.lastName()) || r.birth() == null || vide(r.firstNameP())
+                || vide(r.lastNameP()) || vide(r.email()) || vide(r.telephone())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Merci de remplir les champs obligatoires : enfant, date de naissance, parent, e-mail et téléphone");
+        }
+        if (!r.email().contains("@")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Adresse e-mail invalide");
+        }
+        Preins p = new Preins();
+        p.setFirstName(r.firstName().strip());
+        p.setLastName(r.lastName().strip());
+        p.setBirth(r.birth());
+        p.setGender(r.gender());
+        p.setSectionId(r.sectionId());
+        p.setFirstNameP(r.firstNameP().strip());
+        p.setLastNameP(r.lastNameP().strip());
+        p.setEmail(r.email().strip().toLowerCase());
+        p.setTelephone(r.telephone().strip());
+        p.setAdress(r.adress());
+        p.setMessage(r.message());
+        p.setStatut(StatutPreinscription.EN_ATTENTE);
+        p.setDemandeLe(LocalDateTime.now());
+        return Optional.of(preinsRepository.save(p));
+    }
 
-      ObjectMapper objectMapper = new ObjectMapper();
-      String requestBodyJson = objectMapper.writeValueAsString(requestBody);
+    public List<Preins> toutes() {
+        return preinsRepository.findAll().stream()
+                .sorted((a, b) -> b.getIdU().compareTo(a.getIdU()))
+                .toList();
+    }
 
-      HttpResponse<JsonNode> response = Unirest.post("https://pay.chargily.net/test/api/v2/checkouts")
-              .header("Authorization", "Bearer test_sk_zM6JrQRgakLBxr9e8EQL3UnEqz5Dvp5aBiZ4cibW")
-              .header("Content-Type", "application/json")
-              .body(requestBodyJson)
-              .asJson();
+    /** Crée (ou retrouve par e-mail) le parent, crée l'enfant et passe la demande à ACCEPTEE. */
+    @Transactional
+    public AcceptationPreinscription accepter(Long id) {
+        Preins p = enAttente(id);
+        Optional<Parent> existant = parentRepository.findByEmail(p.getEmail());
+        Parent parent;
+        String motDePasse = null;
+        if (existant.isPresent()) {
+            parent = existant.get();
+        } else {
+            motDePasse = motDePasseProvisoire();
+            parent = new Parent();
+            parent.setFirstName(p.getFirstNameP());
+            parent.setLastName(p.getLastNameP());
+            parent.setEmail(p.getEmail());
+            parent.setAdress(p.getAdress());
+            parent.setUsername(usernameLibre(p.getEmail()));
+            parent.setPassword(passwordEncoder.encode(motDePasse));
+            parent.setRole(Role.PARENT);
+            parent.setEnfant(new ArrayList<>());
+            parent = parentRepository.save(parent);
+        }
+        Enfant enfant = Enfant.builder()
+                .firstName(p.getFirstName())
+                .lastName(p.getLastName())
+                .birth(java.sql.Date.valueOf(p.getBirth()))
+                .gender(p.getGender())
+                .parent(parent)
+                .build();
+        enfant = enfantRepository.save(enfant);
+        p.setStatut(StatutPreinscription.ACCEPTEE);
+        preinsRepository.save(p);
+        return new AcceptationPreinscription(parent.getIdU(), parent.getUsername(), motDePasse,
+                existant.isPresent(), enfant.getIdEn());
+    }
 
+    @Transactional
+    public Preins refuser(Long id) {
+        Preins p = enAttente(id);
+        p.setStatut(StatutPreinscription.REFUSEE);
+        return preinsRepository.save(p);
+    }
 
-              int statusCode = response.getStatus();
-              if (statusCode >= 200 && statusCode < 300) {
-                  // Si le code de statut est dans la plage 2xx, le paiement est réussi
-                  // Vous pouvez effectuer des actions supplémentaires ici si nécessaire
-                  String paymentLink = response.getBody().getObject().getString("checkout_url");
-                  return paymentLink;
-              } else {
-                  // Si le paiement échoue, vous pouvez gérer cela ici
-                  return "Échec du paiement : " + statusCode + " - " + response.getStatusText();
-              }
-            }
+    public void supprimer(Long id) {
+        if (!preinsRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Préinscription introuvable");
+        }
+        preinsRepository.deleteById(id);
+    }
 
-  
+    String usernameLibre(String email) {
+        String base = email.substring(0, email.indexOf('@')).toLowerCase().replaceAll("[^a-z0-9._-]", "");
+        if (base.isEmpty()) {
+            base = "parent";
+        }
+        String candidat = base;
+        for (int i = 2; userRepository.existsByUsername(candidat); i++) {
+            candidat = base + i;
+        }
+        return candidat;
+    }
 
-  public void updatePreinsPaymentStatus(String paymentResponse) {
-      // Analyser la réponse de paiement et extraire les informations pertinentes
-      // Mettre à jour l'attribut prepaiment à true dans la base de données pour la préinscription correspondante
-      // Vous devez implémenter cette méthode en fonction de la structure de la réponse de paiement que vous recevez
-  }
+    private Preins enAttente(Long id) {
+        Preins p = preinsRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Préinscription introuvable"));
+        if (p.getStatut() != StatutPreinscription.EN_ATTENTE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette demande a déjà été traitée");
+        }
+        return p;
+    }
 
-/* 
-   public String createPreinsWithPayment() throws UnirestException, JsonProcessingException {
+    private static String motDePasseProvisoire() {
+        StringBuilder sb = new StringBuilder(10);
+        for (int i = 0; i < 10; i++) {
+            sb.append(ALPHABET.charAt(RANDOM.nextInt(ALPHABET.length())));
+        }
+        return sb.toString();
+    }
 
-      
-
-        Map<String, Object> requestBody = new HashMap<>();
-        Map<String, Object> item = new HashMap<>();
-       
-
-      
-        item.put("price", "01hwxdg85zqxtfyd0n0v25xcja");
-        item.put("quantity", 1);
-        requestBody.put("items", new Object[] { item });
-
-        requestBody.put("success_url", "https://your-cool-website.com/payments/success");
-   
-ObjectMapper objectMapper = new ObjectMapper();
-
-String requestBodyJson = objectMapper.writeValueAsString(requestBody);
-
-
-       HttpResponse<JsonNode> response = Unirest.post("https://pay.chargily.net/test/api/v2/checkouts")
- .header("Authorization", "Bearer test_sk_zM6JrQRgakLBxr9e8EQL3UnEqz5Dvp5aBiZ4cibW")
- .header("Content-Type", "application/json")
- .body(requestBodyJson)
- .asJson();
-
-
-
-    System.out.println("*****************************************************");
-    System.out.println(response.getBody().toString());
-       System.out.println("*****************************************************");
-
-       return response.getBody().toString();
-   }
-
-
-
-    
-    
-/*HttpResponse<String> response = Unirest.post("https://pay.chargily.net/test/api/v2/products")
-  .header("Authorization", "Bearer <YOUR_SECRET_KEY_HERE>")
-  .header("Content-Type", "application/json")
-  .body("{\n  \"name\": \"Super Product\"\n}")
-  .asString(); */
- 
-
-
-    
-    
+    private static boolean vide(String s) {
+        return s == null || s.isBlank();
+    }
 }
-
-
-
-
-
-        
-    
-
-
