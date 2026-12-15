@@ -1,39 +1,40 @@
 package com.demo.springJwt.model;
 
-
-import java.sql.Date;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Inheritance;
 import jakarta.persistence.Table;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+/** Section par âge (Bébés, Moyens, Grands), affichée sur le site public. */
 @Entity
-@Table
-
-@Setter
+@Table(name = "section")
 @Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
-
 public class Section {
-
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    private Long idU;
+    private Long id;
 
-    @Column(name = "name")
-    private String Name;
+    @Column(name = "nom", nullable = false)
+    private String nom;
+
+    @Column(name = "tranche_age")
+    private String trancheAge;
+
+    @Column(name = "description", length = 1000)
+    private String description;
 
     @Column(name = "capacite")
-    private int capacite;
+    private Integer capacite;
 
-   
-    
+    @Column(name = "ordre")
+    private Integer ordre;
 }
