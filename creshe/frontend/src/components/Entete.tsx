@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../auth";
 import type { EtatConnexion } from "../useNotifications";
 
@@ -28,7 +28,12 @@ export function Entete({ titre, etat }: { titre: string; etat?: EtatConnexion })
     session?.role === "PARENT"
       ? liensParent
       : session?.role === "ADMIN"
-        ? [...liensPersonnel, { to: "/educateur/preinscriptions", texte: "Préinscriptions" }]
+        ? [
+            ...liensPersonnel,
+            { to: "/educateur/preinscriptions", texte: "Préinscriptions" },
+            { to: "/educateur/messages", texte: "Messages" },
+            { to: "/educateur/site", texte: "Site public" },
+          ]
         : liensPersonnel;
 
   return (
@@ -41,6 +46,9 @@ export function Entete({ titre, etat }: { titre: string; etat?: EtatConnexion })
             {libelles[etat]}
           </p>
         )}
+        <Link className="lien" to="/">
+          Voir le site
+        </Link>
         <p className="qui">{session?.username}</p>
         <button className="lien" onClick={deconnecter}>
           Se déconnecter

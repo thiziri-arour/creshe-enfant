@@ -249,3 +249,21 @@ input:focus { border-color: var(--encre); outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .alerte-direct { animation: none; }
 }
+
+/* Administration du site */
+.onglets { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.onglet { background: var(--craie); border: 2px solid var(--trait); border-radius: 999px; padding: 0.5rem 1.1rem; font-weight: 700; color: var(--ardoise); }
+.onglet.actif { background: var(--encre); border-color: var(--encre); color: var(--craie); }
+.form-large { display: grid; gap: 1rem; max-width: 900px; }
+.form-large > button { justify-self: start; }
+.duo-admin { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+.aide-champ { font-weight: 400; color: var(--ardoise); font-size: 0.92rem; }
+.editables { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; max-width: 900px; }
+.editable form { background: var(--craie); border: 2px solid var(--trait); border-radius: 18px; padding: 1.2rem 1.4rem; display: grid; gap: 0.9rem; }
+.editable.nouveau form { border-style: dashed; background: transparent; }
+.editable-titre { font-family: var(--titre); font-weight: 700; font-size: 1.25rem; }
+.message-texte { grid-column: 1 / -1; margin-top: 0.4rem; }
+.acces { border-color: var(--pre); display: grid; gap: 0.8rem; justify-items: start; }
+.identifiants { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 1rem; margin: 0; font-size: 1.1rem; }
+.identifiants dt { font-weight: 700; }
+.identifiants dd { margin: 0; font-family: ui-monospace, monospace; background: var(--papier); padding: 0 0.5rem; border-radius: 6px; }

@@ -57,19 +57,95 @@ export interface Newsletter {
   content: string;
 }
 
+export type StatutPreinscription = "EN_ATTENTE" | "ACCEPTEE" | "REFUSEE";
+
 export interface Preinscription {
   idU: number;
   firstName: string;
   lastName: string;
   birth: string | null;
   gender: string | null;
-  section: string | null;
+  sectionId: number | null;
   firstNameP: string | null;
-  lastNamep: string | null;
+  lastNameP: string | null;
   email: string | null;
+  telephone: string | null;
   adress: string | null;
-  num: number;
-  prepaiment: boolean;
+  message: string | null;
+  statut: StatutPreinscription;
+  demandeLe: string | null;
+}
+
+export interface AcceptationPreinscription {
+  parentId: number;
+  username: string;
+  motDePasseProvisoire: string | null;
+  compteExistant: boolean;
+  enfantId: number;
+}
+
+export interface InfosCreche {
+  nom?: string;
+  slogan?: string;
+  presentation?: string;
+  journeeType?: string;
+  adresse?: string;
+  telephone?: string;
+  email?: string;
+  horaires?: string;
+  capacite?: number;
+}
+
+export interface Section {
+  id: number;
+  nom: string;
+  trancheAge: string | null;
+  description: string | null;
+  capacite: number | null;
+  ordre: number | null;
+}
+
+export interface ThemeProgramme {
+  id: number;
+  titre: string;
+  description: string | null;
+  section: Section | null;
+  ordre: number | null;
+}
+
+export interface MembreEquipe {
+  id: number;
+  prenom: string;
+  nom: string | null;
+  role: string;
+  bio: string | null;
+  photoUrl: string | null;
+  ordre: number | null;
+}
+
+export interface MessageContact {
+  id: number;
+  nom: string;
+  email: string;
+  telephone: string | null;
+  message: string;
+  recuLe: string;
+  lu: boolean;
+}
+
+export interface DemandePreinscription {
+  firstName: string;
+  lastName: string;
+  birth: string;
+  gender: string;
+  sectionId: number | null;
+  firstNameP: string;
+  lastNameP: string;
+  email: string;
+  telephone: string;
+  adress: string;
+  message: string;
+  siteWeb: string;
 }
 
 export interface EnfantInscrit {
@@ -172,7 +248,36 @@ export const api = {
 
   preinscriptions: (token: string) => requete<Preinscription[]>("/preins/Allpreins", token),
   supprimerPreinscription: (token: string, id: number) =>
-    requete<string>(`/preins/delete/${id}`, token, { method: "DELETE" }),
+    requete<void>(`/preins/delete/${id}`, token, { method: "DELETE" }),
+  accepterPreinscription: (token: string, id: number) =>
+    requete<AcceptationPreinscription>(`/preins/${id}/accepter`, token, { method: "POST" }),
+  refuserPreinscription: (token: string, id: number) =>
+    requete<Preinscription>(`/preins/${id}/refuser`, token, { method: "POST" }),
+  deposerPreinscription: (corps: DemandePreinscription) =>
+    requete<{ message: string }>("/preins/add", null, { method: "POST", body: JSON.stringify(corps) }),
+
+  envoyerContact: (corps: { nom: string; email: string; telephone: string; message: string; siteWeb: string }) =>
+    requete<{ message: string }>("/contact", null, { method: "POST", body: JSON.stringify(corps) }),
+  messages: (token: string) => requete<MessageContact[]>("/contact", token),
+  marquerLu: (token: string, id: number) => requete<MessageContact>(`/contact/${id}/lu`, token, { method: "PUT" }),
+  supprimerMessage: (token: string, id: number) => requete<void>(`/contact/${id}`, token, { method: "DELETE" }),
+
+  site: {
+    infos: () => requete<InfosCreche>("/site/infos", null),
+    sections: () => requete<Section[]>("/site/sections", null),
+    programme: () => requete<ThemeProgramme[]>("/site/programme", null),
+    equipe: () => requete<MembreEquipe[]>("/site/equipe", null),
+    modifierInfos: (token: string, infos: InfosCreche) =>
+      requete<InfosCreche>("/site/infos", token, { method: "PUT", body: JSON.stringify(infos) }),
+    /** Création (sans id) ou modification (avec id) d'une section, d'un thème ou d'un membre. */
+    enregistrer: <T extends { id?: number }>(token: string, quoi: "sections" | "programme" | "equipe", el: T) =>
+      requete<T>(el.id ? `/site/${quoi}/${el.id}` : `/site/${quoi}`, token, {
+        method: el.id ? "PUT" : "POST",
+        body: JSON.stringify(el),
+      }),
+    supprimer: (token: string, quoi: "sections" | "programme" | "equipe", id: number) =>
+      requete<void>(`/site/${quoi}/${id}`, token, { method: "DELETE" }),
+  },
 };
 
 export const dateLongue = (iso: string) =>
