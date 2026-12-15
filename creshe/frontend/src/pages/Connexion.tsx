@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ApiError } from "../api";
 import { accueilPour, useAuth } from "../auth";
 
@@ -34,9 +34,11 @@ export function Connexion() {
   return (
     <main className="connexion">
       <section className="connexion-carte">
-        <span className="pastille grande" aria-hidden="true" />
-        <h1>Bonjour !</h1>
-        <p className="sous-titre">Connectez-vous pour suivre les arrivées et départs de la crèche.</p>
+        <Link className="lien" to="/">
+          Retour au site
+        </Link>
+        <h1>Espace famille</h1>
+        <p className="sous-titre">Parents et équipe : connectez-vous pour suivre la journée des enfants.</p>
         <form onSubmit={soumettre}>
           <label>
             Identifiant
