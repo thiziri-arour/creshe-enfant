@@ -14,8 +14,8 @@ Lancez l'API avec `DEMO_DATA=true` sur une base vide : la crèche fictive « Les
 | Compte | Rôle | Pour voir |
 |---|---|---|
 | `directrice` | ADMIN | gestion du site, préinscriptions, messages |
-| `edu.sara`, `edu.yanis` | EDUCATEUR | pointage, absences, activités |
-| `maman.lina`, `papa.karim` | PARENT | espace famille, alertes en direct |
+| `edu.sophie`, `edu.lucas` | EDUCATEUR | pointage, absences, activités |
+| `maman.camille`, `papa.julien` | PARENT | espace famille, alertes en direct |
 
 Mot de passe de tous les comptes de démo : `demo1234` (modifiable avec `DEMO_PASSWORD`). Uniquement pour une démo locale.
 
@@ -179,12 +179,12 @@ cd creshe/notification-service && npm test
 API=http://localhost:8080
 TA=$(curl -s -H 'Content-Type: application/json' -d "{\"username\":\"admin\",\"password\":\"$ADMIN_PASSWORD\"}" $API/login | jq -r .token)
 curl -s -H 'Content-Type: application/json' -H "Authorization: Bearer $TA" \
-  -d '{"firstName":"Sara","lastName":"Edu","username":"edu.sara","password":"test123"}' $API/educateurs
-TE=$(curl -s -H 'Content-Type: application/json' -d '{"username":"edu.sara","password":"test123"}' $API/login | jq -r .token)
+  -d '{"firstName":"Sophie","lastName":"Martin","username":"edu.sophie","password":"test123"}' $API/educateurs
+TE=$(curl -s -H 'Content-Type: application/json' -d '{"username":"edu.sophie","password":"test123"}' $API/login | jq -r .token)
 PID=$(curl -s -H 'Content-Type: application/json' -H "Authorization: Bearer $TE" \
-  -d '{"firstName":"Lina","lastName":"Benali","username":"maman.lina","password":"test123","enfant":[]}' $API/parents/add | jq .idU)
+  -d '{"firstName":"Camille","lastName":"Petit","username":"maman.camille","password":"test123","enfant":[]}' $API/parents/add | jq .idU)
 curl -s -H 'Content-Type: application/json' -H "Authorization: Bearer $TE" \
-  -d "{\"firstName\":\"Adam\",\"lastName\":\"Benali\",\"idp\":$PID}" $API/enfants/add
+  -d "{\"firstName\":\"Hugo\",\"lastName\":\"Petit\",\"idp\":$PID}" $API/enfants/add
 ```
 
-Pour voir le temps réel : connectez-vous avec `edu.sara` dans une fenêtre et `maman.lina` dans une fenêtre de navigation privée. Un clic sur « Pointer l'arrivée » côté éducateur affiche l'alerte immédiatement côté parent.
+Pour voir le temps réel : connectez-vous avec `edu.sophie` dans une fenêtre et `maman.camille` dans une fenêtre de navigation privée. Un clic sur « Pointer l'arrivée » côté éducateur affiche l'alerte immédiatement côté parent.

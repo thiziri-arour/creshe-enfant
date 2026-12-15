@@ -97,7 +97,7 @@ public class DemoDataInitializer implements ApplicationRunner {
         i.setSlogan("Grandir à son rythme, entouré de douceur");
         i.setPresentation("""
                 Les Petits Pas accueille 45 enfants de 3 mois à 5 ans dans une grande maison lumineuse \
-                avec jardin, au cœur d'El Biar. Chaque enfant a sa référente, qui le connaît, le rassure \
+                avec jardin, au pied de la colline de Fourvière. Chaque enfant a sa référente, qui le connaît, le rassure \
                 et raconte sa journée aux parents le soir.
 
                 Nous croyons qu'un tout-petit apprend en jouant, en bougeant et en étant écouté. \
@@ -111,11 +111,11 @@ public class DemoDataInitializer implements ApplicationRunner {
                 12 h 45 – Sieste ou temps calme
                 15 h 00 – Goûter
                 15 h 30 – Lecture, musique, jeux libres
-                16 h 30 – 17 h 30 – Retrouvailles et transmissions aux parents""");
-        i.setAdresse("14 rue des Glycines, El Biar, Alger");
-        i.setTelephone("023 45 67 89");
-        i.setEmail("bonjour@lespetitspas.dz");
-        i.setHoraires("Du dimanche au jeudi, de 7 h 30 à 17 h 30");
+                16 h 30 – 18 h 00 – Retrouvailles et transmissions aux parents""");
+        i.setAdresse("14 rue des Glycines, 69005 Lyon");
+        i.setTelephone("04 78 45 67 89");
+        i.setEmail("bonjour@lespetitspas.fr");
+        i.setHoraires("Du lundi au vendredi, de 7 h 30 à 18 h 00");
         i.setCapacite(45);
         infos.save(i);
 
@@ -133,49 +133,49 @@ public class DemoDataInitializer implements ApplicationRunner {
         theme("Ateliers créatifs", "Peinture, pâte à modeler, collages et jardinage dans nos bacs potagers.", grands, 5);
         theme("Vers l'école", "Graphisme, formes, couleurs, chiffres et jeux de société pour apprendre à attendre son tour.", grands, 6);
 
-        membre("Nadia", "Belkacem", "Directrice", "Éducatrice de jeunes enfants depuis 15 ans, elle a fondé Les Petits Pas en 2018.", 1);
-        membre("Sara", "Meziane", "Éducatrice de jeunes enfants", "Référente de la section des Grands, passionnée de contes et de théâtre d'ombres.", 2);
-        membre("Yanis", "Ait Ali", "Éducateur de jeunes enfants", "Référent des Moyens. Il anime l'atelier musique du jeudi.", 3);
-        membre("Amel", "Kaci", "Auxiliaire de puériculture", "Veille sur les Bébés, leurs siestes et leurs biberons, avec une patience infinie.", 4);
-        membre("Rym", "Haddad", "Psychologue", "Présente deux matinées par semaine pour observer, conseiller l'équipe et recevoir les parents.", 5);
-        membre("Karim", "Ouali", "Orthophoniste", "Intervient chaque mois pour des ateliers de langage et des repérages précoces.", 6);
+        membre("Claire", "Dubois", "Directrice", "Éducatrice de jeunes enfants depuis 15 ans, elle a fondé Les Petits Pas en 2018.", 1);
+        membre("Sophie", "Martin", "Éducatrice de jeunes enfants", "Référente de la section des Grands, passionnée de contes et de théâtre d'ombres.", 2);
+        membre("Lucas", "Bernard", "Éducateur de jeunes enfants", "Référent des Moyens. Il anime l'atelier musique du jeudi.", 3);
+        membre("Émilie", "Laurent", "Auxiliaire de puériculture", "Veille sur les Bébés, leurs siestes et leurs biberons, avec une patience infinie.", 4);
+        membre("Julie", "Moreau", "Psychologue", "Présente deux matinées par semaine pour observer, conseiller l'équipe et recevoir les parents.", 5);
+        membre("Thomas", "Lefèvre", "Orthophoniste", "Intervient chaque mois pour des ateliers de langage et des repérages précoces.", 6);
     }
 
     private void comptesEtEnfants() {
-        utilisateur(new UserApp(), "directrice", "Nadia", "Belkacem", Role.ADMIN);
-        Educateur sara = (Educateur) utilisateur(new Educateur(), "edu.sara", "Sara", "Meziane", Role.EDUCATEUR);
-        utilisateur(new Educateur(), "edu.yanis", "Yanis", "Ait Ali", Role.EDUCATEUR);
-        Parent lina = (Parent) utilisateur(new Parent(), "maman.lina", "Lina", "Benali", Role.PARENT);
-        lina.setEmail("lina.benali@exemple.dz");
-        Parent karim = (Parent) utilisateur(new Parent(), "papa.karim", "Karim", "Mansouri", Role.PARENT);
-        karim.setEmail("karim.mansouri@exemple.dz");
+        utilisateur(new UserApp(), "directrice", "Claire", "Dubois", Role.ADMIN);
+        Educateur sophie = (Educateur) utilisateur(new Educateur(), "edu.sophie", "Sophie", "Martin", Role.EDUCATEUR);
+        utilisateur(new Educateur(), "edu.lucas", "Lucas", "Bernard", Role.EDUCATEUR);
+        Parent camille = (Parent) utilisateur(new Parent(), "maman.camille", "Camille", "Petit", Role.PARENT);
+        camille.setEmail("camille.petit@exemple.fr");
+        Parent julien = (Parent) utilisateur(new Parent(), "papa.julien", "Julien", "Roux", Role.PARENT);
+        julien.setEmail("julien.roux@exemple.fr");
 
-        Enfant adam = enfant("Adam", "Benali", LocalDate.now().minusYears(3).minusMonths(2), "Garçon", lina);
-        Enfant ines = enfant("Inès", "Benali", LocalDate.now().minusMonths(14), "Fille", lina);
-        Enfant malik = enfant("Malik", "Mansouri", LocalDate.now().minusYears(2), "Garçon", karim);
-        Enfant lea = enfant("Léa", "Mansouri", LocalDate.now().minusYears(4), "Fille", karim);
-        enfant("Yasmine", "Cherif", LocalDate.now().minusMonths(20), "Fille", null);
-        enfant("Rayan", "Saidi", LocalDate.now().minusYears(3), "Garçon", null);
+        Enfant hugo = enfant("Hugo", "Petit", LocalDate.now().minusYears(3).minusMonths(2), "Garçon", camille);
+        Enfant chloe = enfant("Chloé", "Petit", LocalDate.now().minusMonths(14), "Fille", camille);
+        Enfant louis = enfant("Louis", "Roux", LocalDate.now().minusYears(2), "Garçon", julien);
+        Enfant lea = enfant("Léa", "Roux", LocalDate.now().minusYears(4), "Fille", julien);
+        enfant("Manon", "Girard", LocalDate.now().minusMonths(20), "Fille", null);
+        enfant("Nathan", "Fontaine", LocalDate.now().minusYears(3), "Garçon", null);
 
         LocalDate today = LocalDate.now();
-        pointage(adam, TypePointage.ARRIVEE, today.atTime(LocalTime.of(7, 52)), sara);
-        pointage(malik, TypePointage.ARRIVEE, today.atTime(LocalTime.of(8, 10)), sara);
-        pointage(lea, TypePointage.ARRIVEE, today.atTime(LocalTime.of(8, 25)), sara);
+        pointage(hugo, TypePointage.ARRIVEE, today.atTime(LocalTime.of(7, 52)), sophie);
+        pointage(louis, TypePointage.ARRIVEE, today.atTime(LocalTime.of(8, 10)), sophie);
+        pointage(lea, TypePointage.ARRIVEE, today.atTime(LocalTime.of(8, 25)), sophie);
         for (int j = 1; j <= 3; j++) {
             LocalDate d = today.minusDays(j);
-            pointage(adam, TypePointage.ARRIVEE, d.atTime(8, 0), sara);
-            pointage(adam, TypePointage.DEPART, d.atTime(16, 45), sara);
+            pointage(hugo, TypePointage.ARRIVEE, d.atTime(8, 0), sophie);
+            pointage(hugo, TypePointage.DEPART, d.atTime(16, 45), sophie);
         }
 
-        Absence a = Absence.builder().enfant(ines).date(today).raison("Petite fièvre, elle reste avec sa grand-mère")
-                .statut(StatutAbsence.SIGNALEE).signalePar("maman.lina").creeLe(LocalDateTime.now()).build();
+        Absence a = Absence.builder().enfant(chloe).date(today).raison("Petite fièvre, elle reste avec sa grand-mère")
+                .statut(StatutAbsence.SIGNALEE).signalePar("maman.camille").creeLe(LocalDateTime.now()).build();
         absences.save(a);
     }
 
     private void agenda() {
         LocalDate today = LocalDate.now();
         activite("Peinture aux doigts", "Couleurs primaires et grandes feuilles : on se salit et on adore ça.", today.plusDays(2), "Atelier");
-        activite("Éveil musical", "Maracas, tambourins et comptines avec Yanis.", today.plusDays(4), "Musique");
+        activite("Éveil musical", "Maracas, tambourins et comptines avec Lucas.", today.plusDays(4), "Musique");
         activite("Parcours de motricité", "Tunnels, coussins et poutres basses pour grimper et ramper.", today.plusDays(6), "Motricité");
         evenement("Fête de fin d'année", "Spectacle des enfants puis goûter partagé avec les familles dans le jardin.", today.plusDays(9));
         evenement("Matinée portes ouvertes", "Venez visiter la crèche et rencontrer l'équipe, avec ou sans rendez-vous.", today.plusDays(16));
@@ -191,15 +191,15 @@ public class DemoDataInitializer implements ApplicationRunner {
     }
 
     private void demandes() {
-        demande("Nour", "Brahimi", LocalDate.now().minusMonths(10), "Amina", "Brahimi", "amina.brahimi@exemple.dz",
-                "0550 12 34 56", "Nous cherchons une place à partir de février, 4 jours par semaine.");
-        demande("Ilyes", "Toumi", LocalDate.now().minusYears(2).minusMonths(5), "Samir", "Toumi", "samir.toumi@exemple.dz",
-                "0661 98 76 54", null);
+        demande("Jade", "Lambert", LocalDate.now().minusMonths(10), "Sarah", "Lambert", "sarah.lambert@exemple.fr",
+                "06 12 34 56 78", "Nous cherchons une place à partir de février, 4 jours par semaine.");
+        demande("Arthur", "Mercier", LocalDate.now().minusYears(2).minusMonths(5), "Nicolas", "Mercier", "nicolas.mercier@exemple.fr",
+                "06 98 76 54 32", null);
 
         MessageContact m = new MessageContact();
-        m.setNom("Fatima Zerrouki");
-        m.setEmail("f.zerrouki@exemple.dz");
-        m.setTelephone("0770 11 22 33");
+        m.setNom("Isabelle Garnier");
+        m.setEmail("i.garnier@exemple.fr");
+        m.setTelephone("07 11 22 33 44");
         m.setMessage("Bonjour, proposez-vous des places à mi-temps pour un bébé de 6 mois ? Merci !");
         m.setRecuLe(LocalDateTime.now().minusHours(3));
         messages.save(m);
